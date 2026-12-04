@@ -159,7 +159,8 @@ function clampToOffice(t: DateTime, h: Holidays): DateTime {
 
 /** Add working minutes (09:30–18:00 on working days). */
 export function addWorkingMinutes(start: Date, minutes: number, h: Holidays): Date {
-  let d = toIst(start);
+  // Working-hour SLAs are counted in whole minutes.
+  let d = toIst(start).startOf('minute');
   if (minutes <= 0) return start;
   let left = minutes;
   for (let i = 0; i < MAX_STEPS; i++) {

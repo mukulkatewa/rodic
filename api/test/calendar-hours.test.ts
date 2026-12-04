@@ -17,6 +17,9 @@ describe('working hours (variant B: 09:30–18:00 IST)', () => {
   it('before opening starts at 09:30: Tue 08:00 + 30 → Tue 10:00', () => {
     expect(addWorkingMinutes(ist('2026-12-15T08:00:00'), 30, h).toISOString()).toBe(ist('2026-12-15T10:00:00').toISOString());
   });
+  it('counts in whole minutes: 09:30:00.002 + 1020 → next day 18:00, not spilling over', () => {
+    expect(addWorkingMinutes(new Date(ist('2026-12-15T09:30:00').getTime() + 2), 1020, h).toISOString()).toBe(ist('2026-12-16T18:00:00').toISOString());
+  });
   it('counts working minutes between two instants', () => {
     expect(workingMinutesBetween(ist('2026-12-11T17:30:00'), ist('2026-12-15T10:00:00'), h)).toBe(60);
     expect(workingMinutesBetween(ist('2026-12-15T10:00:00'), ist('2026-12-15T10:00:00'), h)).toBe(0);
