@@ -41,7 +41,7 @@ docker compose --profile test run --rm api-test
 # or locally: docker compose up -d db && cd api && npm ci && npm test
 ```
 
-Reset to fresh sample data: `docker compose down -v && docker compose up --build`.
+Reset to fresh sample data: `docker compose down -v && docker compose up --build`, or in the app: **Admin → Test clock → Reset demo data** (dev mode only; works on the live site too).
 
 ---
 
