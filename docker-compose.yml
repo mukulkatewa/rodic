@@ -1,0 +1,70 @@
+name: rodic-grievance
+
+x-api: &api
+  build: ./api
+  restart: unless-stopped
+  depends_on:
+    db:
+      condition: service_healthy
+  environment: &apienv
+    DATABASE_URL: postgres://postgres:postgres@db:5432/grievance
+    JWT_SECRET: ${JWT_SECRET:-local-demo-secret-change-me}
+    DEV_CLOCK: "true"
+    WORKER_INTERVAL_MS: "5000"
+    UPLOAD_DIR: /data/uploads
+    NODE_ENV: production
+  volumes:
+    - uploads:/data/uploads
+
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: grievance
+    ports:
+      - "${DB_PORT:-5544}:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d grievance"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  # Two copies of the API on purpose: escalation must happen exactly once even then.
+  api1:
+    <<: *api
+    environment:
+      <<: *apienv
+      INSTANCE_ID: api1
+      SEED: "true"
+
+  api2:
+    <<: *api
+    environment:
+      <<: *apienv
+      INSTANCE_ID: api2
+      SEED: "true"
+
+  web:
+    build: ./web
+    restart: unless-stopped
+    depends_on: [api1, api2]
+    ports:
+      - "8080:80"
+
+  api-test:
+    profiles: ["test"]
+    build:
+      context: ./api
+      target: test
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      TEST_DATABASE_URL: postgres://postgres:postgres@db:5432/postgres
+
+volumes:
+  pgdata:
+  uploads:
