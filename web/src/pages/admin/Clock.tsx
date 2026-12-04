@@ -1,9 +1,9 @@
 import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { RotateCcw } from 'lucide-react';
+import { DatabaseBackup, RotateCcw } from 'lucide-react';
 import { api } from '../../lib/api';
 import { fmtClock } from '../../lib/format';
-import { Button, ErrorBox, Field, Input, PageHeader, Panel, Spinner, useToast } from '../../components/ui';
+import { Button, Dialog, ErrorBox, Field, Input, PageHeader, Panel, Spinner, useToast } from '../../components/ui';
 
 type ClockState = { realNow: string; appNow: string; offsetMs: number; enabled: boolean; sweep?: { escalated: number; breached: number; closed: number } | null };
 
@@ -16,6 +16,17 @@ export default function AdminClock() {
   const q = useQuery({ queryKey: ['admin-clock'], queryFn: () => api<ClockState>('/admin/clock'), refetchInterval: 10000 });
   const [when, setWhen] = useState('2026-12-11T17:00');
   const [last, setLast] = useState<ClockState['sweep']>(null);
+  const [confirmReset, setConfirmReset] = useState(false);
+  const reset = useMutation({
+    mutationFn: () => api('/admin/demo/reset', { method: 'POST', json: {} }),
+    onSuccess: () => {
+      setConfirmReset(false);
+      setLast(null);
+      qc.invalidateQueries();
+      toast('Sample data is back to how it started, and the clock is on real time.');
+    },
+    onError: (e: Error) => toast(e.message, 'error'),
+  });
 
   const move = useMutation({
     mutationFn: (body: object) => api<ClockState>('/admin/clock', { method: 'POST', json: body }),
@@ -70,6 +81,20 @@ export default function AdminClock() {
           Panel scenario: Friday 11 Dec 2026, 17:00. Monday 14 Dec is a holiday in the list, and Saturday 12 Dec is a 2nd Saturday.
         </p>
       </Panel>
+
+      <Panel title="Start the demo again" className="mt-6">
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <p className="max-w-xl text-muted">
+            After a run-through, put back the original sample data: every grievance, escalation, account and setting returns to how it started, and the clock goes back to real time.
+          </p>
+          <Button type="button" variant="danger" disabled={!c.enabled} onClick={() => setConfirmReset(true)}><DatabaseBackup className="size-4" /> Reset demo data</Button>
+        </div>
+      </Panel>
+
+      <Dialog open={confirmReset} onClose={() => setConfirmReset(false)} title="Reset all demo data?"
+        footer={<><Button variant="ghost" onClick={() => setConfirmReset(false)}>Cancel</Button><Button variant="danger" loading={reset.isPending} onClick={() => reset.mutate()}>Reset demo data</Button></>}>
+        <p>This deletes everything added since the start, including grievances raised, accounts created and changes to routing, holidays and variants. The original sample data is then loaded again. It takes about 10 seconds.</p>
+      </Dialog>
 
       {last && (
         <Panel title="What the worker did just now" className="mt-6">

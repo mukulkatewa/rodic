@@ -23,6 +23,33 @@ async function setClockRaw(pool: Pool, t: Date | null): Promise<void> {
   );
 }
 
+/**
+ * Wipes every table and replays the sample timeline again, for a hosted demo that the panel has
+ * already pushed into January. Keeps only the token-signing secret, so whoever pressed the button
+ * stays signed in. Runs under the same advisory lock as the first-start seed, so two server copies
+ * can never seed at the same time. Settings (variant switches, test clock) go back to defaults.
+ */
+export async function resetDemo(pool: Pool): Promise<void> {
+  const lock = await pool.connect();
+  try {
+    await lock.query('SELECT pg_advisory_lock(42)');
+    const secret = (await lock.query(`SELECT value FROM settings WHERE key='jwt_secret'`)).rows[0]?.value;
+    const tables = (await lock.query(
+      `SELECT tablename FROM pg_tables WHERE schemaname='public' AND tablename <> 'schema_migrations'`,
+    )).rows.map((r) => `"${r.tablename}"`);
+    await lock.query(`TRUNCATE ${tables.join(',')} RESTART IDENTITY CASCADE`);
+    await lock.query(`ALTER SEQUENCE grievance_number_seq RESTART WITH 1`);
+    if (secret !== undefined) await lock.query(`INSERT INTO settings(key, value) VALUES ('jwt_secret', $1::jsonb)`, [JSON.stringify(secret)]);
+    await seedData(pool);
+    await pool.query(
+      `INSERT INTO audit_log(actor_id, entity, entity_id, action, at_clock) VALUES (NULL, 'settings', 0, 'DEMO_RESET', now())`,
+    );
+  } finally {
+    await lock.query('SELECT pg_advisory_unlock(42)').catch(() => undefined);
+    lock.release();
+  }
+}
+
 type Step = { at: string; run: () => Promise<void> };
 
 export async function seed(pool: Pool): Promise<void> {

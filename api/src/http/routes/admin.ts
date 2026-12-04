@@ -52,6 +52,14 @@ export function adminRoutes(pool: Pool, hooks: AppHooks): Router {
     res.json(await updateSettings(pool, patch, req.user!.id, await now()));
   });
 
+  // ---------------------------------------------------------------- demo reset (dev mode only)
+  r.post('/demo/reset', async (_req, res) => {
+    if (!config.devClock) throw new DomainError(403, 'DEV_ONLY', 'Resetting the demo data is only possible in dev mode');
+    const { resetDemo } = await import('../../db/seed.js');
+    await resetDemo(pool);
+    res.json({ ok: true });
+  });
+
   // ---------------------------------------------------------------- users
   r.get('/users', async (_req, res) => {
     const u = await pool.query(
