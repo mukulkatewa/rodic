@@ -24,7 +24,7 @@ Window A → **Test clock** → **Reset demo data**, so the panel finds a clean 
 
 > Hi, I'm Mukul, and this is my submission for Rodic's Assignment 2: a grievance portal for road contractors. It's live at rodic-grievance.onrender.com.
 >
-> Today, when a contractor's bill is unpaid or their work isn't inspected, the complaint goes into an email and gets lost. Nobody owns it, and nobody knows how late it is. In this portal, every complaint gets an owner and a deadline, and if the deadline is missed, it moves up to a senior officer on its own.
+> Today, a contractor's complaint about an unpaid bill or an uninspected RFI goes into an email and gets lost. In this portal, every complaint gets an owner and a deadline, and if the deadline is missed, it moves up to a senior officer on its own.
 
 ## Part 2 (0:20 – 0:45) · Signing in and raising a grievance
 
@@ -58,7 +58,7 @@ Window A → **Test clock** → **Reset demo data**, so the panel finds a clean 
 >
 > Now I restart the server on Render. Nothing is kept in memory, so nothing is lost. I jump again: it goes to Level 3, the Chief Engineer, and then it's marked Breached. One more jump, and nothing new happens.
 >
-> The escalations list has exactly one row per level. Two things make that safe: a server locks a grievance while it works on it, so a second server skips it, and the database itself allows only one escalation per level. The live site runs one server, but locally I run two at once, and an automated test makes three servers race. There's still exactly one escalation.
+> The escalations list has exactly one row per level. A server locks a grievance while it works on it, and the database itself allows only one escalation per level. Locally I run two servers at once, and a test makes three race: still exactly one.
 
 ## Part 6 (2:45 – 3:15) · Privacy
 
@@ -88,6 +88,6 @@ curl -i https://rodic-grievance.onrender.com/api/grievances/<id>/internal-notes 
 
 **Show:** the GitHub README, then the live site in a phone-sized window (browser dev tools, phone view).
 
-> The code is on GitHub with a README covering how to run it, the design, the data model and my assumptions. Locally it starts with one command, docker compose up, with sample data. Over a hundred and fifty automated tests run on a real database, including this exact panel scenario. And it works on a phone too.
+> The code and README are on GitHub. Locally it starts with one command, docker compose up, with sample data, and over a hundred and fifty automated tests cover these rules, including this exact panel scenario. It works on a phone too.
 >
 > Thank you for watching.
