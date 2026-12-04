@@ -24,6 +24,7 @@ describe('grievance API', () => {
     expect(r.body.deadline.dayZero).toBe('2026-12-11');
     expect(r.body.deadline.steps.slice(0, 3).map((s: { reason: string }) => s.reason)).toEqual(['SECOND_SATURDAY', 'SUNDAY', 'HOLIDAY']);
     expect(r.body.assignedOfficer).toMatchObject({ name: 'PE One', designation: 'Package Engineer' });
+    expect(r.body.deadline.left).toEqual({ current: 7, ack: 2, unit: 'days' });
   });
 
   it('actions through the API: acknowledge, request info, reply', async () => {

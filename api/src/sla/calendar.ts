@@ -195,3 +195,12 @@ export function workingMinutesBetween(a: Date, b: Date, h: Holidays): number {
   }
   throw new Error('Range too large');
 }
+
+/** Working days left until a deadline (today not counted; 0 = due today; negative = overdue by that many). */
+export function workingDaysUntil(now: Date, due: Date, h: Holidays): number {
+  const today = istDate(now);
+  const dueDay = istDate(due);
+  const next = (d: string) => iso(day(d).plus({ days: 1 }));
+  if (dueDay >= today) return workingDaysInRange(next(today), next(dueDay), h);
+  return -workingDaysInRange(next(dueDay), next(today), h);
+}

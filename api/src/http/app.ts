@@ -10,6 +10,7 @@ import { adminRoutes } from './routes/admin.js';
 import { exportRoutes } from './routes/exports.js';
 import { clock } from '../sla/clock.js';
 import { getDashboard } from '../domain/dashboard.js';
+import { getSettings } from '../domain/settings.js';
 
 export interface AppHooks {
   /** Called after an admin moves the test clock (server.ts wires it to an immediate sweep). */
@@ -84,7 +85,12 @@ function mountLater(app: express.Express, pool: Pool, hooks: AppHooks): void {
   app.use('/api', exportRoutes(pool));
 
   app.get('/api/clock', async (_req, res) => {
-    res.json({ appNow: await clock.now(pool), offsetMs: await clock.offsetMs(pool), devClock: config.devClock });
+    const rules = await getSettings(pool);
+    res.json({
+      appNow: await clock.now(pool), offsetMs: await clock.offsetMs(pool), devClock: config.devClock,
+      // Shown on the raise form so a contractor knows a big claim goes straight to Level 2.
+      rules: { variantA: rules.variantA, variantAThreshold: rules.variantAThreshold, variantB: rules.variantB },
+    });
   });
 
   app.get('/api/dashboard', requireRole('OFFICER', 'ADMIN'), async (_req, res) => {

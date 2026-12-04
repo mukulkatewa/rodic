@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  addWorkingDays, endOfDayIst, explainDue, isWorkingDay, slaDayZero, workingDaysElapsed, workingDaysInRange,
+  addWorkingDays, endOfDayIst, explainDue, isWorkingDay, slaDayZero, workingDaysElapsed, workingDaysInRange, workingDaysUntil,
 } from '../src/sla/calendar.js';
 
 const h = new Set(['2026-12-14', '2026-12-25']);
@@ -101,5 +101,20 @@ describe('explainDue', () => {
       { day: '2026-12-15', counted: true, n: 1 },
       { day: '2026-12-16', counted: true, n: 2 },
     ]);
+  });
+});
+
+describe('workingDaysUntil (days left on the deadline card)', () => {
+  it('Tue → due end of Wed: 1 left (today not counted)', () => {
+    expect(workingDaysUntil(ist('2026-12-15T10:00:00'), endOfDayIst('2026-12-16'), h)).toBe(1);
+  });
+  it('Fri → due end of Wed, skipping 2nd Sat, Sun, holiday: 2 left', () => {
+    expect(workingDaysUntil(ist('2026-12-11T17:00:00'), endOfDayIst('2026-12-16'), h)).toBe(2);
+  });
+  it('due today → 0', () => {
+    expect(workingDaysUntil(ist('2026-12-16T10:00:00'), endOfDayIst('2026-12-16'), h)).toBe(0);
+  });
+  it('overdue by working days → negative', () => {
+    expect(workingDaysUntil(ist('2026-12-18T10:00:00'), endOfDayIst('2026-12-16'), h)).toBe(-2);
   });
 });

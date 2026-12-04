@@ -3,7 +3,7 @@
  * internal notes, internal attachments and the full audit trail are only ever loaded for officers.
  */
 import type { Queryable } from '../db/pool.js';
-import { explainDue, slaDayZero } from '../sla/calendar.js';
+import { explainDue, slaDayZero, workingDaysUntil, workingMinutesBetween } from '../sla/calendar.js';
 import { loadHolidayNames } from '../sla/deadlines.js';
 import { assertCanSee, TRANSITIONS, type Action } from '../domain/grievances.js';
 import { CATEGORY_LABELS, NotFoundError, type GrievanceRow, type User } from '../domain/types.js';
@@ -96,6 +96,13 @@ export async function grievanceView(db: Queryable, g: GrievanceRow, viewer: User
     : new Map<string, string>();
   const show = (field: string, v: string | null) => (field === 'assigned_officer_id' && v ? officerNames.get(v) ?? v : v);
 
+  // Days (or working minutes) left, measured at the paused moment while the clock is stopped.
+  const ref = g.paused_at ?? now;
+  const leftUntil = (due: Date | null) => {
+    if (!due) return null;
+    if (g.sla_mode === 'DAYS') return workingDaysUntil(ref, due, h);
+    return due >= ref ? workingMinutesBetween(ref, due, h) : -workingMinutesBetween(due, ref, h);
+  };
   const dayZero = g.sla_mode === 'DAYS' ? slaDayZero(g.sla_anchor_at, g.sla_anchor_rule, h) : null;
 
   const view = {
@@ -139,6 +146,11 @@ export async function grievanceView(db: Queryable, g: GrievanceRow, viewer: User
       paused: g.paused_units,
       anchorRule: g.sla_anchor_rule,
       steps: dayZero ? explainDue(dayZero, g.sla_length + g.paused_units, h, names) : [],
+      left: {
+        current: leftUntil(g.current_due_at),
+        ack: g.status === 'SUBMITTED' ? leftUntil(g.ack_due_at) : null,
+        unit: g.sla_mode === 'DAYS' ? 'days' : 'minutes',
+      },
     },
     messages: messages.rows.map((m) => ({
       id: m.id, kind: m.kind, body: m.body, createdAt: m.created_at, author: { name: m.author, role: m.author_role },

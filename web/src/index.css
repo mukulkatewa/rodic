@@ -1,0 +1,41 @@
+@import 'tailwindcss';
+@import '@fontsource/barlow/400.css';
+@import '@fontsource/barlow/500.css';
+@import '@fontsource/barlow/600.css';
+@import '@fontsource/barlow-semi-condensed/500.css';
+@import '@fontsource/barlow-semi-condensed/600.css';
+@import '@fontsource/barlow-semi-condensed/700.css';
+
+@theme {
+  --font-sans: 'Barlow', system-ui, sans-serif;
+  --font-display: 'Barlow Semi Condensed', 'Barlow', system-ui, sans-serif;
+
+  --color-asphalt: #1e252b;
+  --color-asphalt-2: #2b343c;
+  --color-paper: #f5f6f3;
+  --color-line: #dfe2dc;
+  --color-muted: #5d6870;
+  --color-milestone: #f2b705;
+  --color-milestone-soft: #fdf3cf;
+  --color-survey: #2457a6;
+  --color-survey-soft: #e6edf8;
+  --color-signal: #1f7a4d;
+  --color-signal-soft: #e3f1e9;
+  --color-hazard: #c2362b;
+  --color-hazard-soft: #fbe7e5;
+}
+
+@layer base {
+  html { font-size: 15px; -webkit-font-smoothing: antialiased; }
+  body { @apply bg-paper text-asphalt font-sans; }
+  h1, h2, h3 { @apply font-display; letter-spacing: -0.005em; }
+  :focus-visible { outline: 2px solid var(--color-survey); outline-offset: 2px; }
+  ::selection { background: var(--color-milestone-soft); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
+
+/* The one decorative device: a dashed lane marking used as the active nav indicator. */
+.lane-mark { background-image: repeating-linear-gradient(to bottom, var(--color-milestone) 0 8px, transparent 8px 14px); }
