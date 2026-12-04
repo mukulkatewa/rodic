@@ -218,7 +218,7 @@ Each grievance **snapshots the settings at creation**, so flipping a switch neve
 
 ## 10. Demo logins (seeded)
 
-All passwords: `Rodic@123`. The login page has one-click buttons.
+All passwords: `Rodic@123`. On the login page, clicking a demo account signs you in straight away. A new contractor can also use **Create account**: see decision 16.
 
 - Contractors: `contractor@sahyadri.in` (Rohan Deshmukh, Sahyadri Roadways: PKG-01 and PKG-02), `contractor@narmada.in` (Priya Patel, Narmada Infra: PKG-03).
 - Level 1: `pe1@demo.in` (Amit Kulkarni, PKG-01), `pe2@demo.in` (Sneha Joshi, PKG-02, on leave 7–31 Dec 2026, covered by `pe-alt@demo.in`), `pe3@demo.in` (Vikram Rao, PKG-03).
@@ -246,6 +246,9 @@ The seed is a dated timeline from Sep to Dec 2026, replayed through the real dom
 | 13 | Seed replays a dated timeline through the domain code | Sample data can never contradict the rules |
 | 14 | nginx round-robins between api1 and api2 | Every click in the demo may land on either server, which is the real test of statelessness |
 | 15 | Variant B (hours) is off by default | The panel scenario is written in days; switch it on to demo hours |
+| 16 | Contractors can create their own account, but only for a **new** company | Anyone can register, so letting them join an existing company by name would let a stranger read that company's grievances. The new company sees no packages until an admin links it under Admin → Packages, and the admins get a notification (in-app and email) when someone registers. Staff of an existing company, and all officers, are added by the admin. |
+| 17 | nginx keeps one shared round-robin counter (`zone`) | Without it each nginx worker starts at api1, so short connections almost never reached api2 and the two-server demo was not really using both |
+| 18 | On phones, tables become stacked cards; the deadline shows before the conversation | One markup for both sizes (CSS reads each cell's `data-label`), so desktop and phone cannot drift apart. On a phone the first question is "how late is it, and who has it?" |
 
 ## 12. Video script and slide outline
 

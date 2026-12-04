@@ -293,7 +293,7 @@ export default function GrievanceDetail() {
 
       {g.allowedActions.length > 0 && (
         <div className="mb-6 flex flex-wrap items-center gap-2 rounded-lg border border-asphalt/15 bg-white px-4 py-3">
-          <span className="mr-2 text-muted">{staff ? 'Your next step:' : 'Your response:'}</span>
+          <span className="mr-2 w-full text-muted sm:w-auto">{staff ? 'Your next step:' : 'Your response:'}</span>
           {g.allowedActions.map((a) => (
             <Button key={a} variant={ACTIONS[a]?.variant ?? 'primary'} onClick={() => setAction(a)}>{ACTIONS[a]?.label ?? a}</Button>
           ))}
@@ -322,7 +322,8 @@ export default function GrievanceDetail() {
           </Panel>
         </div>
 
-        <aside className="space-y-6">
+        {/* On phones the deadline and owner come first: they answer "how late is it, and who has it?" */}
+        <aside className="order-first space-y-6 lg:order-none">
           <DeadlinePanel g={g} />
 
           <Panel title="Who holds it">

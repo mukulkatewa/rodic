@@ -39,3 +39,23 @@
 
 /* The one decorative device: a dashed lane marking used as the active nav indicator. */
 .lane-mark { background-image: repeating-linear-gradient(to bottom, var(--color-milestone) 0 8px, transparent 8px 14px); }
+
+/*
+ * Responsive tables. Below 768px a table marked .rtable becomes a stack of cards: the header row is
+ * hidden and every cell shows its column name from data-label. The first cell (.rt-head) is the
+ * card's title. Pages keep one markup for both sizes, so desktop and phone can never drift apart.
+ */
+@media (max-width: 767.98px) {
+  .rtable { min-width: 0 !important; }
+  .rtable thead { display: none; }
+  .rtable, .rtable tbody, .rtable tr { display: block; width: 100%; }
+  .rtable tr { padding: 0.75rem 1rem; }
+  .rtable td { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; padding: 0.2rem 0 !important; text-align: right; }
+  .rtable td > * { min-width: 0; }
+  .rtable td[data-label]::before { content: attr(data-label); flex-shrink: 0; color: var(--color-muted); font-size: 0.875rem; text-align: left; }
+  .rtable td.rt-head { display: block; text-align: left; padding-bottom: 0.35rem !important; }
+  .rtable td.rt-full { display: block; text-align: left; }
+  .rtable td.rt-full::before { display: block; margin-bottom: 0.25rem; }
+  .rtable td:empty { display: none; }
+  .rtable-wrap { overflow: visible !important; }
+}

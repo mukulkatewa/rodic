@@ -55,8 +55,8 @@ export function Panel({ title, action, children, className, tone }: { title?: Re
   return (
     <section className={clsx('rounded-lg border bg-white', tone === 'internal' ? 'border-milestone/60 bg-milestone-soft/40' : 'border-line', className)}>
       {(title || action) && (
-        <header className="flex items-center justify-between gap-3 border-b border-inherit px-5 py-3">
-          <h2 className="text-lg font-semibold">{title}</h2>
+        <header className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 border-b border-inherit px-5 py-3">
+          <h2 className="shrink-0 text-lg font-semibold">{title}</h2>
           {action}
         </header>
       )}

@@ -14,7 +14,9 @@ docker compose up --build
 
 Open **http://localhost:8080**. Sample data loads on first start.
 
-All demo accounts use the password `Rodic@123`. The login page has one-click buttons for each.
+All demo accounts use the password `Rodic@123`. On the login page, click any demo account to sign in at once, or type an email and password.
+
+A new contractor can click **Create account**. This registers a *new* company; an admin then links it to its package under **Admin → Packages** (the admins are notified). Joining an existing company is refused, so no stranger can read another contractor's grievances.
 
 | Who | Email | What they see |
 |---|---|---|
@@ -26,7 +28,7 @@ All demo accounts use the password `Rodic@123`. The login page has one-click but
 | Level 3: Chief Engineer | `ce@demo.in` | Final level |
 | Admin | `admin@demo.in` | Test clock, routing, holidays, leave, users, variants, audit, outbox |
 
-Run the tests (the API has 140+ tests and needs the database container):
+Run the tests (the API has 150+ tests and needs the database container):
 
 ```bash
 docker compose --profile test run --rm api-test
@@ -167,5 +169,6 @@ Stretch goals done: acknowledgement **letter as PDF**, contractor **satisfaction
 13. Duplicates: same company, package and category, subject trigram similarity ≥ 0.4, raised in the last 30 days. The contractor can open the earlier one, raise the new one linked to it, or raise it anyway.
 14. Officers see grievances routed to them at any level (or handed to them as an alternate). Only the officer currently holding a grievance, or an admin, can act on it.
 15. Attachments: PDF, PNG, JPG, DOCX, XLSX; at most 5 files of 10 MB each.
+16. Self-registration is for contractor companies only, and always creates a new company. Officers and extra staff of an existing company are added by the admin.
 
 More detail, the reasoning behind each decision, and the decision log are in [`project.md`](project.md).

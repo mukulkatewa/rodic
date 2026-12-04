@@ -8,7 +8,7 @@ import { writeAudit, type Change } from './audit.js';
 
 export interface Notify {
   userIds: (number | null | undefined)[];
-  grievanceId: number;
+  grievanceId: number | null;
   subject: string;
   body: string;
 }

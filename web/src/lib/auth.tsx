@@ -3,7 +3,8 @@ import { useQueryClient } from '@tanstack/react-query';
 import { api, setUnauthorizedHandler, tokenStore } from './api';
 import type { Me } from './types';
 
-interface AuthCtx { user: Me | null; loading: boolean; login(email: string, password: string): Promise<void>; logout(): void }
+export interface Registration { name: string; email: string; password: string; companyName: string }
+interface AuthCtx { user: Me | null; loading: boolean; login(email: string, password: string): Promise<void>; register(r: Registration): Promise<void>; logout(): void }
 const Ctx = createContext<AuthCtx | null>(null);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
@@ -25,7 +26,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     qc.clear();
     setUser(r.user);
   };
-  return <Ctx.Provider value={{ user, loading, login, logout }}>{children}</Ctx.Provider>;
+  const register = async (body: Registration) => {
+    const r = await api<{ token: string; user: Me }>('/auth/register', { method: 'POST', json: body });
+    tokenStore.set(r.token);
+    qc.clear();
+    setUser(r.user);
+  };
+  return <Ctx.Provider value={{ user, loading, login, register, logout }}>{children}</Ctx.Provider>;
 }
 
 export function useAuth(): AuthCtx {

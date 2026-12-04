@@ -21,12 +21,12 @@ export default function AdminPackages() {
     <div>
       <PageHeader title="Packages" subtitle="Each package is one contract, usually a stretch of road given to one contractor." />
       {pk.isLoading ? <Spinner /> : pk.error ? <ErrorBox error={pk.error} /> : (
-        <div className="overflow-x-auto rounded-lg border border-line bg-white">
-          <table className="w-full min-w-[640px] text-left">
+        <div className="rtable-wrap overflow-x-auto rounded-lg border border-line bg-white">
+          <table className="rtable w-full min-w-[640px] text-left">
             <thead className="border-b border-line bg-paper/70 text-sm text-muted"><tr><th className="px-4 py-2.5 font-medium">Code</th><th className="px-4 py-2.5 font-medium">Name</th><th className="px-4 py-2.5 font-medium">Chainage</th><th className="px-4 py-2.5 font-medium">Contractor</th></tr></thead>
             <tbody className="divide-y divide-line">
               {pk.data!.map((p) => (
-                <tr key={p.id}><td className="px-4 py-2.5 font-medium">{p.code}</td><td className="px-4 py-2.5">{p.name}</td><td className="px-4 py-2.5 tabular-nums">{p.chainageFrom ? `${p.chainageFrom} to ${p.chainageTo}` : '—'}</td><td className="px-4 py-2.5">{p.contractor}</td></tr>
+                <tr key={p.id}><td className="rt-head px-4 py-2.5 font-medium">{p.code}</td><td data-label="Name" className="px-4 py-2.5">{p.name}</td><td data-label="Chainage" className="px-4 py-2.5 tabular-nums">{p.chainageFrom ? `${p.chainageFrom} to ${p.chainageTo}` : '—'}</td><td data-label="Contractor" className="px-4 py-2.5">{p.contractor}</td></tr>
               ))}
             </tbody>
           </table>

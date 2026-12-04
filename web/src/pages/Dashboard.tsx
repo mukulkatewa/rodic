@@ -132,18 +132,18 @@ export default function Dashboard() {
       <Panel title="Breach rate by officer" className="mt-6">
         <p className="mb-4 text-sm text-muted">Share of the grievances an officer held that escalated away from them because a deadline passed.</p>
         {d.breachByOfficer.length === 0 ? <p className="text-muted">No officer has handled a grievance yet.</p> : (
-          <div className="overflow-x-auto">
-            <table className="w-full min-w-[560px] text-left">
+          <div className="rtable-wrap overflow-x-auto">
+            <table className="rtable w-full min-w-[560px] text-left">
               <thead className="text-sm text-muted">
                 <tr><th className="pb-2 font-medium">Officer</th><th className="pb-2 text-right font-medium">Held</th><th className="pb-2 text-right font-medium">Missed</th><th className="w-2/5 pb-2 pl-6 font-medium">Breach rate</th></tr>
               </thead>
               <tbody className="divide-y divide-line">
                 {[...d.breachByOfficer].sort((a, b) => b.rate - a.rate).map((o) => (
                   <tr key={o.officerId}>
-                    <td className="py-2.5"><p className="font-medium">{o.name}</p><p className="text-sm text-muted">{o.designation}</p></td>
-                    <td className="py-2.5 text-right tabular-nums">{o.handled}</td>
-                    <td className="py-2.5 text-right tabular-nums">{o.breached}</td>
-                    <td className="py-2.5 pl-6">
+                    <td className="rt-head py-2.5"><p className="font-medium">{o.name}</p><p className="text-sm text-muted">{o.designation}</p></td>
+                    <td data-label="Grievances held" className="py-2.5 text-right tabular-nums">{o.handled}</td>
+                    <td data-label="Deadlines missed" className="py-2.5 text-right tabular-nums">{o.breached}</td>
+                    <td data-label="Breach rate" className="rt-full py-2.5 pl-6">
                       <div className="flex items-center gap-3" title={`${o.breached} of ${o.handled}`}>
                         <div className="h-2.5 flex-1 rounded-full bg-asphalt/8">
                           <div className="h-full rounded-full" style={{ width: `${Math.max(o.rate * 100, o.rate ? 3 : 0)}%`, background: o.rate >= 0.5 ? '#c2362b' : INK }} />

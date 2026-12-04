@@ -68,20 +68,20 @@ export default function GrievanceList() {
         }
       />
 
-      <div className="mb-4 flex flex-wrap items-center gap-2">
-        <form onSubmit={(e) => { e.preventDefault(); set('q', q.trim()); }} className="relative w-full sm:w-72">
+      <div className="mb-4 grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center">
+        <form onSubmit={(e) => { e.preventDefault(); set('q', q.trim()); }} className="relative col-span-2 w-full sm:w-72">
           <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted" />
           <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search number, subject, bill or RFI" className="pl-9" aria-label="Search" />
         </form>
-        <Select value={sp.get('status') ?? ''} onChange={(e) => set('status', e.target.value)} className="w-auto" aria-label="Status">
+        <Select value={sp.get('status') ?? ''} onChange={(e) => set('status', e.target.value)} className="w-full sm:w-auto" aria-label="Status">
           <option value="">Any status</option>
           {Object.entries(statusLabel).map(([v, l]) => <option key={v} value={v}>{l}</option>)}
         </Select>
-        <Select value={sp.get('category') ?? ''} onChange={(e) => set('category', e.target.value)} className="w-auto" aria-label="Category">
+        <Select value={sp.get('category') ?? ''} onChange={(e) => set('category', e.target.value)} className="w-full sm:w-auto" aria-label="Category">
           <option value="">Any category</option>
           {CATEGORIES.map((c) => <option key={c.value} value={c.value}>{c.label}</option>)}
         </Select>
-        <Select value={sp.get('level') ?? ''} onChange={(e) => set('level', e.target.value)} className="w-auto" aria-label="Level">
+        <Select value={sp.get('level') ?? ''} onChange={(e) => set('level', e.target.value)} className="w-full sm:w-auto" aria-label="Level">
           <option value="">Any level</option>
           <option value="1">Level 1</option><option value="2">Level 2</option><option value="3">Level 3</option>
         </Select>
@@ -105,8 +105,8 @@ export default function GrievanceList() {
           {sp.toString() ? 'Clear a filter to see more.' : isContractor ? 'When a bill is unpaid, an RFI is not inspected or land is not handed over, raise it here and track it to closure.' : 'New grievances routed to you will appear here.'}
         </Empty>
       ) : (
-        <div className="overflow-x-auto rounded-lg border border-line bg-white">
-          <table className="w-full text-left">
+        <div className="rtable-wrap overflow-x-auto rounded-lg border border-line bg-white">
+          <table className="rtable w-full text-left">
             <thead className="border-b border-line bg-paper/70 text-sm text-muted">
               <tr>
                 <th className="px-4 py-2.5 font-medium">Grievance</th>
@@ -121,17 +121,17 @@ export default function GrievanceList() {
             <tbody className="divide-y divide-line">
               {list.data.items.map((g) => (
                 <tr key={g.id} className={clsx('align-top hover:bg-paper/60', g.breached && 'bg-hazard-soft/40')}>
-                  <td className="max-w-md px-4 py-3">
+                  <td className="rt-head max-w-md px-4 py-3">
                     <Link to={`/grievances/${g.id}`} className="font-medium text-survey hover:underline">{g.number}</Link>
                     <p className="line-clamp-2">{g.subject}</p>
                     <p className="text-sm text-muted">Raised {fmtDate(g.submittedAt)} on {g.package.code}</p>
                   </td>
-                  {!isContractor && <td className="px-4 py-3">{g.company.name}</td>}
-                  <td className="px-4 py-3">{g.categoryLabel}</td>
-                  <td className="px-4 py-3"><StatusBadge status={g.status} breached={g.breached} /></td>
-                  <td className="px-4 py-3"><LevelBadge level={g.currentLevel} />{g.assignedOfficer && <p className="mt-0.5 text-sm text-muted">{g.assignedOfficer.name}</p>}</td>
-                  <td className="px-4 py-3"><DueCell g={g} now={now} /></td>
-                  <td className="px-4 py-3 text-right tabular-nums">{g.amount ? fmtMoney(g.amount) : <span className="text-muted">—</span>}</td>
+                  {!isContractor && <td data-label="Contractor" className="px-4 py-3">{g.company.name}</td>}
+                  <td data-label="Category" className="px-4 py-3">{g.categoryLabel}</td>
+                  <td data-label="Status" className="px-4 py-3"><StatusBadge status={g.status} breached={g.breached} /></td>
+                  <td data-label="Level" className="px-4 py-3"><div><LevelBadge level={g.currentLevel} />{g.assignedOfficer && <p className="mt-0.5 text-sm text-muted">{g.assignedOfficer.name}</p>}</div></td>
+                  <td data-label="Next deadline" className="px-4 py-3"><div><DueCell g={g} now={now} /></div></td>
+                  <td data-label="Amount" className="px-4 py-3 text-right tabular-nums">{g.amount ? fmtMoney(g.amount) : <span className="text-muted">—</span>}</td>
                 </tr>
               ))}
             </tbody>

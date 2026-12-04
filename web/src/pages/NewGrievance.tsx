@@ -5,7 +5,7 @@ import { Info } from 'lucide-react';
 import { api, ApiError } from '../lib/api';
 import { CATEGORIES, type Grievance } from '../lib/types';
 import { fmtDate, fmtMoney, moneyWords, statusLabel } from '../lib/format';
-import { Button, Dialog, ErrorBox, Field, Input, PageHeader, Panel, Select, Textarea, useToast } from '../components/ui';
+import { Button, Dialog, Empty, ErrorBox, Field, Input, PageHeader, Panel, Select, Textarea, useToast } from '../components/ui';
 import { FilePicker } from '../components/FilePicker';
 
 type Pkg = { id: number; code: string; name: string; chainageFrom: string | null; chainageTo: string | null };
@@ -75,6 +75,11 @@ export default function NewGrievance() {
   return (
     <div className="max-w-3xl">
       <PageHeader title="Raise a grievance" subtitle="Tell the client what is holding up your work. You will get a grievance number and a deadline straight away." />
+      {pkgs.data && pkgs.data.length === 0 ? (
+        <Empty title="Your company is not linked to a package yet">
+          A grievance is always raised against a contract package. The Grievance Cell has been told about your new account and will link your company to its package. After that, you can raise grievances here.
+        </Empty>
+      ) : (
       <form onSubmit={submit} noValidate>
         <Panel>
           <div className="grid gap-5 sm:grid-cols-2">
@@ -124,6 +129,7 @@ export default function NewGrievance() {
           <Button type="submit" loading={busy}>Raise grievance</Button>
         </div>
       </form>
+      )}
 
       <Dialog
         open={!!dups}

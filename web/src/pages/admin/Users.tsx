@@ -32,19 +32,19 @@ export default function AdminUsers() {
     <div>
       <PageHeader title="Users" subtitle="Contractor staff, officers at each level, and administrators." actions={<Button onClick={() => { setErrs({}); setOpen(true); }}>Add user</Button>} />
       {users.isLoading ? <Spinner /> : users.error ? <ErrorBox error={users.error} /> : (
-        <div className="overflow-x-auto rounded-lg border border-line bg-white">
-          <table className="w-full min-w-[720px] text-left">
+        <div className="rtable-wrap overflow-x-auto rounded-lg border border-line bg-white">
+          <table className="rtable w-full min-w-[720px] text-left">
             <thead className="border-b border-line bg-paper/70 text-sm text-muted">
               <tr><th className="px-4 py-2.5 font-medium">Name</th><th className="px-4 py-2.5 font-medium">Role</th><th className="px-4 py-2.5 font-medium">Organisation</th><th className="px-4 py-2.5 font-medium">Status</th><th /></tr>
             </thead>
             <tbody className="divide-y divide-line">
               {users.data!.map((u) => (
                 <tr key={u.id} className={u.active ? '' : 'text-muted'}>
-                  <td className="px-4 py-2.5"><p className="font-medium">{u.name}</p><p className="text-sm text-muted">{u.email}</p></td>
-                  <td className="px-4 py-2.5">{ROLE[u.role]}{u.officerLevel && <span className="text-muted">, Level {u.officerLevel}</span>}</td>
-                  <td className="px-4 py-2.5">{u.role === 'CONTRACTOR' ? u.company : u.designation}</td>
-                  <td className="px-4 py-2.5">{u.active ? 'Active' : 'Deactivated'}</td>
-                  <td className="px-4 py-2.5 text-right"><Button size="sm" variant="ghost" onClick={() => toggle.mutate({ id: u.id, active: !u.active })}>{u.active ? 'Deactivate' : 'Reactivate'}</Button></td>
+                  <td className="rt-head px-4 py-2.5"><p className="font-medium">{u.name}</p><p className="text-sm text-muted">{u.email}</p></td>
+                  <td data-label="Role" className="px-4 py-2.5">{ROLE[u.role]}{u.officerLevel && <span className="text-muted">, Level {u.officerLevel}</span>}</td>
+                  <td data-label="Organisation" className="px-4 py-2.5">{u.role === 'CONTRACTOR' ? u.company : u.designation}</td>
+                  <td data-label="Status" className="px-4 py-2.5">{u.active ? 'Active' : 'Deactivated'}</td>
+                  <td className="px-4 py-2.5 text-right"><Button className="max-md:mt-1 max-md:w-full max-md:border max-md:border-line" size="sm" variant="ghost" onClick={() => toggle.mutate({ id: u.id, active: !u.active })}>{u.active ? 'Deactivate' : 'Reactivate'}</Button></td>
                 </tr>
               ))}
             </tbody>

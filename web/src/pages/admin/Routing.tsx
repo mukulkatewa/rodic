@@ -36,19 +36,19 @@ export default function AdminRouting() {
           </button>
         ))}
       </div>
-      <div className="overflow-x-auto rounded-lg border border-line bg-white">
-        <table className="w-full min-w-[760px] text-left">
+      <div className="rtable-wrap overflow-x-auto rounded-lg border border-line bg-white">
+        <table className="rtable w-full min-w-[760px] text-left">
           <thead className="border-b border-line bg-paper/70 text-sm text-muted">
             <tr><th className="px-4 py-2.5 font-medium">Category</th>{[1, 2, 3].map((l) => <th key={l} className="px-4 py-2.5 font-medium">Level {l}: {levelName(l)}</th>)}</tr>
           </thead>
           <tbody className="divide-y divide-line">
             {CATEGORIES.map((c) => (
               <tr key={c.value}>
-                <td className="px-4 py-2.5 font-medium">{c.label}</td>
+                <td className="rt-head px-4 py-2.5 font-medium">{c.label}</td>
                 {[1, 2, 3].map((l) => {
                   const r = get(c.value, l);
                   return (
-                    <td key={l} className="px-4 py-2">
+                    <td key={l} data-label={`Level ${l}: ${levelName(l)}`} className="rt-full px-4 py-2">
                       <Select value={r?.officerId ?? ''} aria-label={`${c.label}, level ${l}`} onChange={(e) => current && save.mutate({ packageId: current, category: c.value, level: l, officerId: Number(e.target.value) })}>
                         {!r && <option value="">Not set</option>}
                         {officers.data?.filter((o) => o.officerLevel === l || o.id === r?.officerId).map((o) => <option key={o.id} value={o.id}>{o.name}</option>)}

@@ -4,7 +4,7 @@ import path from 'node:path';
 import type { Pool } from '../db/pool.js';
 import { config } from '../config.js';
 import { DomainError, NotFoundError } from '../domain/types.js';
-import { loginHandler, publicUser, requireAuth, requireRole } from './auth.js';
+import { loginHandler, registerHandler, publicUser, requireAuth, requireRole } from './auth.js';
 import { grievanceRoutes } from './routes/grievances.js';
 import { loadVisible } from './views.js';
 import { adminRoutes } from './routes/admin.js';
@@ -30,6 +30,7 @@ export function buildApp(pool: Pool, hooks: AppHooks = {}): express.Express {
     res.json({ ok: true, instance: config.instanceId });
   });
   app.post('/api/auth/login', loginHandler(pool));
+  app.post('/api/auth/register', registerHandler(pool));
 
   // Everything below requires a signed-in user.
   app.use('/api', requireAuth(pool));
