@@ -218,7 +218,14 @@ Each grievance **snapshots the settings at creation**, so flipping a switch neve
 
 ## 10. Demo logins (seeded)
 
-To be filled in once the seed exists.
+All passwords: `Rodic@123`. The login page has one-click buttons.
+
+- Contractors: `contractor@sahyadri.in` (Rohan Deshmukh, Sahyadri Roadways: PKG-01 and PKG-02), `contractor@narmada.in` (Priya Patel, Narmada Infra: PKG-03).
+- Level 1: `pe1@demo.in` (Amit Kulkarni, PKG-01), `pe2@demo.in` (Sneha Joshi, PKG-02, on leave 7–31 Dec 2026, covered by `pe-alt@demo.in`), `pe3@demo.in` (Vikram Rao, PKG-03).
+- Level 2: `pd1@demo.in` (Rajesh Iyer), `pd2@demo.in` (Meera Nair). Level 3: `ce@demo.in` (S. K. Bhatia).
+- Admin: `admin@demo.in`.
+
+The seed is a dated timeline from Sep to Dec 2026, replayed through the real domain code with the worker sweeping between steps. Every closed, escalated and breached example in the sample data was produced by the same rules the panel will test.
 
 ## 11. Decision log
 
@@ -234,7 +241,13 @@ To be filled in once the seed exists.
 | 8 | L3 miss writes its own `BREACHED` escalation row | "Exactly one per level" is visible in the history, including the last step |
 | 10 | Each deadline is stored as inputs: anchor time + rule (START = 18:00 / next-working-day rule, EXACT = that day is day 0) + length + paused | Escalation anchors on the missed deadline with EXACT, so L2 gets exactly 5 days after the miss; recomputing on holiday change is then trivial |
 | 9 | Day 0 = the submission day (if before 18:00 on a working day) | The everyday meaning of "within N days"; shown as a breakdown on screen |
+| 11 | Attachments stored in Postgres (bytea), not on disk | Two API copies need the same files; one database is the only shared thing |
+| 12 | Breach rate = share of grievances an officer held that escalated away from them | Counts each officer once per grievance; easy to explain on the dashboard |
+| 13 | Seed replays a dated timeline through the domain code | Sample data can never contradict the rules |
+| 14 | nginx round-robins between api1 and api2 | Every click in the demo may land on either server, which is the real test of statelessness |
+| 15 | Variant B (hours) is off by default | The panel scenario is written in days; switch it on to demo hours |
 
 ## 12. Video script and slide outline
 
-To be written at the end.
+- Video script (3–5 min, plain spoken language): [`docs/video-script.md`](docs/video-script.md)
+- Slides (11 slides): [`docs/slides.pptx`](docs/slides.pptx), outline in [`docs/slides-outline.md`](docs/slides-outline.md)
