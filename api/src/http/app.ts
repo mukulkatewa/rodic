@@ -6,6 +6,10 @@ import { DomainError, NotFoundError } from '../domain/types.js';
 import { loginHandler, publicUser, requireAuth, requireRole } from './auth.js';
 import { grievanceRoutes } from './routes/grievances.js';
 import { loadVisible } from './views.js';
+import { adminRoutes } from './routes/admin.js';
+import { exportRoutes } from './routes/exports.js';
+import { clock } from '../sla/clock.js';
+import { getDashboard } from '../domain/dashboard.js';
 
 export interface AppHooks {
   /** Called after an admin moves the test clock (server.ts wires it to an immediate sweep). */
@@ -75,5 +79,36 @@ export function buildApp(pool: Pool, hooks: AppHooks = {}): express.Express {
   return app;
 }
 
-/** Routes added in later modules (admin, notifications, dashboard, exports). */
-function mountLater(_app: express.Express, _pool: Pool, _hooks: AppHooks): void {}
+function mountLater(app: express.Express, pool: Pool, hooks: AppHooks): void {
+  app.use('/api/admin', adminRoutes(pool, hooks));
+  app.use('/api', exportRoutes(pool));
+
+  app.get('/api/clock', async (_req, res) => {
+    res.json({ appNow: await clock.now(pool), offsetMs: await clock.offsetMs(pool), devClock: config.devClock });
+  });
+
+  app.get('/api/dashboard', requireRole('OFFICER', 'ADMIN'), async (_req, res) => {
+    res.json(await getDashboard(pool));
+  });
+
+  // Notifications screen: the user's own in-app messages only.
+  app.get('/api/notifications', async (req, res) => {
+    const rows = await pool.query(
+      `SELECT n.id, n.subject, n.body, n.created_at AS "createdAt", n.read_at AS "readAt", n.grievance_id AS "grievanceId", g.number AS "grievanceNumber"
+         FROM notifications n LEFT JOIN grievances g ON g.id = n.grievance_id
+        WHERE n.user_id = $1 AND n.channel = 'IN_APP' ORDER BY n.created_at DESC, n.id DESC LIMIT 200`,
+      [req.user!.id],
+    );
+    const unread = (await pool.query(`SELECT count(*)::int AS n FROM notifications WHERE user_id=$1 AND channel='IN_APP' AND read_at IS NULL`, [req.user!.id])).rows[0].n;
+    res.json({ items: rows.rows, unread });
+  });
+  app.post('/api/notifications/read-all', async (req, res) => {
+    await pool.query(`UPDATE notifications SET read_at = now() WHERE user_id=$1 AND channel='IN_APP' AND read_at IS NULL`, [req.user!.id]);
+    res.json({ ok: true });
+  });
+  app.post('/api/notifications/:id/read', async (req, res) => {
+    const r = await pool.query(`UPDATE notifications SET read_at = coalesce(read_at, now()) WHERE id=$1 AND user_id=$2 RETURNING id`, [Number(req.params.id), req.user!.id]);
+    if (!r.rowCount) throw new NotFoundError('Notification not found');
+    res.json({ ok: true });
+  });
+}
