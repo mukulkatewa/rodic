@@ -1,0 +1,79 @@
+import express, { type NextFunction, type Request, type Response } from 'express';
+import helmet from 'helmet';
+import type { Pool } from '../db/pool.js';
+import { config } from '../config.js';
+import { DomainError, NotFoundError } from '../domain/types.js';
+import { loginHandler, publicUser, requireAuth, requireRole } from './auth.js';
+import { grievanceRoutes } from './routes/grievances.js';
+import { loadVisible } from './views.js';
+
+export interface AppHooks {
+  /** Called after an admin moves the test clock (server.ts wires it to an immediate sweep). */
+  afterClockChange?: () => Promise<unknown>;
+}
+
+export function buildApp(pool: Pool, hooks: AppHooks = {}): express.Express {
+  const app = express();
+  app.disable('x-powered-by');
+  app.set('trust proxy', 1);
+  app.use(helmet());
+  app.use(express.json({ limit: '1mb' }));
+
+  app.get('/api/health', async (_req, res) => {
+    await pool.query('SELECT 1');
+    res.json({ ok: true, instance: config.instanceId });
+  });
+  app.post('/api/auth/login', loginHandler(pool));
+
+  // Everything below requires a signed-in user.
+  app.use('/api', requireAuth(pool));
+  app.get('/api/me', async (req, res) => res.json(await publicUser(pool, req.user!)));
+
+  app.get('/api/packages', async (req, res) => {
+    const u = req.user!;
+    const r = u.role === 'CONTRACTOR'
+      ? await pool.query(`SELECT id, code, name, chainage_from, chainage_to FROM packages WHERE contractor_company_id=$1 ORDER BY code`, [u.company_id])
+      : await pool.query(`SELECT p.id, p.code, p.name, p.chainage_from, p.chainage_to, c.name AS contractor FROM packages p JOIN companies c ON c.id = p.contractor_company_id ORDER BY p.code`);
+    res.json(r.rows.map((p) => ({ id: p.id, code: p.code, name: p.name, chainageFrom: p.chainage_from, chainageTo: p.chainage_to, contractor: p.contractor })));
+  });
+
+  app.use('/api/grievances', grievanceRoutes(pool));
+
+  app.get('/api/attachments/:id', async (req, res) => {
+    const id = Number(req.params.id);
+    if (!Number.isInteger(id) || id <= 0) throw new NotFoundError('File not found');
+    const a = (await pool.query(`SELECT * FROM attachments WHERE id=$1`, [id])).rows[0];
+    if (!a) throw new NotFoundError('File not found');
+    try {
+      await loadVisible(pool, a.grievance_id, req.user!);
+    } catch {
+      throw new NotFoundError('File not found');
+    }
+    if (a.visibility === 'INTERNAL' && req.user!.role === 'CONTRACTOR') throw new NotFoundError('File not found');
+    res.setHeader('Content-Type', a.mime);
+    res.setHeader('Content-Disposition', `attachment; filename="${encodeURIComponent(a.filename)}"`);
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.send(a.content);
+  });
+
+  app.use('/api/admin', requireRole('ADMIN'));
+  mountLater(app, pool, hooks);
+
+  app.use('/api', (_req, _res, next) => next(new NotFoundError('No such endpoint')));
+
+  // One error format for the whole API.
+  app.use((err: unknown, _req: Request, res: Response, _next: NextFunction) => {
+    if (err instanceof DomainError) {
+      return res.status(err.status).json({ error: { code: err.code, message: err.message, fields: err.fields } });
+    }
+    if (err && typeof err === 'object' && 'type' in err && (err as { type: string }).type === 'entity.parse.failed') {
+      return res.status(400).json({ error: { code: 'BAD_JSON', message: 'Malformed JSON body' } });
+    }
+    console.error(err);
+    res.status(500).json({ error: { code: 'INTERNAL', message: 'Something went wrong. Please try again.' } });
+  });
+  return app;
+}
+
+/** Routes added in later modules (admin, notifications, dashboard, exports). */
+function mountLater(_app: express.Express, _pool: Pool, _hooks: AppHooks): void {}
