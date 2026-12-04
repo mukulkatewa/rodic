@@ -1,5 +1,6 @@
 import express, { type NextFunction, type Request, type Response } from 'express';
 import helmet from 'helmet';
+import path from 'node:path';
 import type { Pool } from '../db/pool.js';
 import { config } from '../config.js';
 import { DomainError, NotFoundError } from '../domain/types.js';
@@ -65,6 +66,16 @@ export function buildApp(pool: Pool, hooks: AppHooks = {}): express.Express {
   mountLater(app, pool, hooks);
 
   app.use('/api', (_req, _res, next) => next(new NotFoundError('No such endpoint')));
+
+  const web = config.webDist;
+  if (web) {
+    app.use('/assets', express.static(path.join(web, 'assets'), { immutable: true, maxAge: '1y' }));
+    app.use(express.static(web, { index: false }));
+    app.get(/^(?!\/api(\/|$)).*/, (_req, res) => {
+      res.setHeader('Cache-Control', 'no-cache');
+      res.sendFile(path.join(path.resolve(web), 'index.html'));
+    });
+  }
 
   // One error format for the whole API.
   app.use((err: unknown, _req: Request, res: Response, _next: NextFunction) => {

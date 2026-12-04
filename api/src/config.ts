@@ -28,6 +28,10 @@ export const config = {
   get seed() {
     return bool(process.env.SEED, false);
   },
+  /** When set, the API also serves the built web app from this folder (single-service hosting). */
+  get webDist() {
+    return process.env.WEB_DIST || null;
+  },
   get port() {
     return Number(process.env.PORT ?? 3000);
   },
