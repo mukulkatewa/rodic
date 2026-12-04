@@ -85,6 +85,17 @@ export function buildApp(pool: Pool, hooks: AppHooks = {}): express.Express {
     if (err && typeof err === 'object' && 'type' in err && (err as { type: string }).type === 'entity.parse.failed') {
       return res.status(400).json({ error: { code: 'BAD_JSON', message: 'Malformed JSON body' } });
     }
+    if (err && typeof err === 'object' && 'type' in err && (err as { type: string }).type === 'entity.too.large') {
+      return res.status(413).json({ error: { code: 'TOO_LARGE', message: 'The request body is too large' } });
+    }
+    // Postgres: bad number or id ('abc', out of range) and references to records that do not exist.
+    const pg = err && typeof err === 'object' && 'code' in err ? String((err as { code: unknown }).code) : '';
+    if (pg === '22P02' || pg === '22003') {
+      return res.status(400).json({ error: { code: 'VALIDATION', message: 'An id or number in the request is not valid' } });
+    }
+    if (pg === '23503') {
+      return res.status(400).json({ error: { code: 'VALIDATION', message: 'The request refers to a record that does not exist' } });
+    }
     console.error(err);
     res.status(500).json({ error: { code: 'INTERNAL', message: 'Something went wrong. Please try again.' } });
   });

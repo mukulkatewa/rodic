@@ -1,3 +1,4 @@
+import { formatIst } from '../sla/calendar.js';
 /**
  * The escalation worker.
  *
@@ -71,7 +72,7 @@ async function escalateBatch(pool: Pool, instanceId: string): Promise<{ escalate
           notify: {
             userIds: [g.raised_by, g.assigned_officer_id], grievanceId: g.id,
             subject: `${g.number}: SLA breached at Level 3`,
-            body: `The Level 3 deadline (${missed.toISOString()}) was missed. The grievance is marked Breached and stays with the Chief Engineer.`,
+            body: `The Level 3 deadline (${formatIst(missed)}) was missed. The grievance is marked Breached and stays with the Chief Engineer.`,
           },
         });
         breached++;
@@ -97,7 +98,7 @@ async function escalateBatch(pool: Pool, instanceId: string): Promise<{ escalate
         notify: {
           userIds: [g.raised_by, g.assigned_officer_id, actualId], grievanceId: g.id,
           subject: `${g.number}: Escalated to Level ${toLevel}`,
-          body: `The Level ${g.current_level} deadline was missed, so the grievance moved to Level ${toLevel}. New deadline: ${due.currentDue.toISOString()}.`,
+          body: `The Level ${g.current_level} deadline was missed, so the grievance moved to Level ${toLevel}. New deadline: ${formatIst(due.currentDue)}.`,
         },
       });
       escalated++;

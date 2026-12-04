@@ -1,12 +1,14 @@
 import { createPool } from './db/pool.js';
 import { migrate } from './db/migrate.js';
 import { config } from './config.js';
+import { ensureJwtSecret } from './db/secret.js';
 import { buildApp } from './http/app.js';
 import { startWorker, sweep } from './domain/escalation.js';
 
 async function main() {
   const pool = createPool(config.databaseUrl);
   await migrate(pool);
+  await ensureJwtSecret(pool);
   if (config.seed) {
     const { seed } = await import('./db/seed.js');
     await seed(pool);

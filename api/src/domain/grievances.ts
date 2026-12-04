@@ -211,6 +211,7 @@ export async function transition(
       case 'RESOLVE':
         track('resolved_at', now);
         track('resolved_level', g.current_level);
+        set.resolved_by = actor.role === 'OFFICER' ? actor.id : null;
         track('auto_close_at', windowEnd(now, SLA.AUTO_CLOSE, h));
         break;
       case 'ACCEPT':
@@ -240,7 +241,9 @@ export async function transition(
         track('current_due_at', due.currentDue);
         track('resolved_at', null);
         track('auto_close_at', null);
-        const { actualId } = await assignLevel(c, { id: g.id, cycle }, level, now, g.rules, secondDispute ? 'SECOND_DISPUTE' : 'REOPENED');
+        // A first dispute goes back to the officer who resolved it (who may have been an alternate covering leave).
+        const backTo = !secondDispute && g.resolved_by ? g.resolved_by : undefined;
+        const { actualId } = await assignLevel(c, { id: g.id, cycle }, level, now, g.rules, secondDispute ? 'SECOND_DISPUTE' : 'REOPENED', backTo);
         set.assigned_officer_id = actualId;
         if (actualId !== g.assigned_officer_id) changes.push({ field: 'assigned_officer_id', old: g.assigned_officer_id, new: actualId });
         notifyIds = [g.raised_by, g.assigned_officer_id, actualId];

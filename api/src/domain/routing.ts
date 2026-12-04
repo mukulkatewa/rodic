@@ -38,10 +38,16 @@ export async function assignLevel(
   at: Date,
   rules: Rules,
   reason: 'CREATED' | 'ESCALATED' | 'REOPENED' | 'SECOND_DISPUTE',
+  intendedOverride?: number,
 ): Promise<{ intendedId: number; actualId: number }> {
-  const r = await c.query(`SELECT officer_id FROM grievance_routing WHERE grievance_id=$1 AND level=$2`, [g.id, level]);
-  if (!r.rows[0]) throw new RoutingMissingError(level);
-  const intendedId: number = r.rows[0].officer_id;
+  let intendedId: number;
+  if (intendedOverride) {
+    intendedId = intendedOverride;
+  } else {
+    const r = await c.query(`SELECT officer_id FROM grievance_routing WHERE grievance_id=$1 AND level=$2`, [g.id, level]);
+    if (!r.rows[0]) throw new RoutingMissingError(level);
+    intendedId = r.rows[0].officer_id;
+  }
   let actualId = intendedId;
   if (rules.variantD) {
     const day = istDate(at);

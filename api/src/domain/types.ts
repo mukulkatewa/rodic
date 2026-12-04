@@ -69,6 +69,7 @@ export interface GrievanceRow {
   acknowledged_at: Date | null;
   resolved_at: Date | null;
   resolved_level: number | null;
+  resolved_by: number | null;
   auto_close_at: Date | null;
   closed_at: Date | null;
   cycle: number;

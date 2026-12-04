@@ -13,6 +13,11 @@
 import { DateTime } from 'luxon';
 
 export const ZONE = 'Asia/Kolkata';
+
+/** Human-readable IST time for messages and emails, e.g. "Fri 01 Jan 2027, 23:59 IST". */
+export function formatIst(t: Date): string {
+  return DateTime.fromJSDate(t, { zone: ZONE }).toFormat('ccc dd LLL yyyy, HH:mm') + ' IST';
+}
 export const CUTOFF_HOUR = 18;
 export const OFFICE_START_MIN = 9 * 60 + 30; // 09:30
 export const OFFICE_END_MIN = 18 * 60; // 18:00
