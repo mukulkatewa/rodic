@@ -203,7 +203,7 @@ Each grievance **snapshots the settings at creation**, so flipping a switch neve
 9. The panel's Monday holiday is seeded: **Mon 14 Dec 2026, "Demo holiday"**. Real gazetted holidays for 2026–27 (Christmas, Republic Day, Holi, Independence Day, Gandhi Jayanti, Diwali, …) are seeded too. Admin can add or remove holidays at any time, and deadlines follow (§6.1).
 12. Variants A, C and D only change behaviour when triggered (amount > ₹25 lakh, a 2nd reopen, or an officer on leave). The seeded L1 officers for the demo package are **not** on leave on demo dates, so the base scenario is unaffected. A separate seeded officer is on leave, to demo D.
 13. The test clock can jump forward and also backward (reset), but escalations already written are never undone. History is history.
-10. Attachments are stored on a Docker volume, limited to 10 MB each and to PDF, images, docx and xlsx.
+10. Attachments are stored in Postgres (see decision 11), so both server copies see the same files. Limited to 10 MB each and to PDF, images, docx and xlsx.
 11. The other-company check returns 404 (no existence leak). The internal-notes check returns 403.
 
 ## 9. Build plan (4 hours)

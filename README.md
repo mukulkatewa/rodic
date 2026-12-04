@@ -4,6 +4,8 @@ Rodic full-stack case study, **Assignment 2**. Contractors on a road project rai
 
 All four variants (A, B, C, D) are built, and each can be switched on or off in the app.
 
+**Live demo:** https://rodic-grievance.onrender.com (free plan, so the first visit after a quiet spell takes about 30 seconds while it wakes up).
+
 [![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/mukulkatewa/rodic)
 
 The button reads `render.yaml`. It creates one web service (the API, which also serves the web app) and a free Postgres 16, and loads the sample data with the test clock on. The free plan runs one server copy and sleeps when idle. On waking, the escalation worker sweeps straight away, so no deadline is missed while it slept.

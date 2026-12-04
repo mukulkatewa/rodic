@@ -19,9 +19,6 @@ export const config = {
   get workerIntervalMs() {
     return Number(process.env.WORKER_INTERVAL_MS ?? 5000);
   },
-  get uploadDir() {
-    return process.env.UPLOAD_DIR ?? './uploads';
-  },
   get instanceId() {
     return process.env.INSTANCE_ID ?? 'local';
   },

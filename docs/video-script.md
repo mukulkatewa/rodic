@@ -74,6 +74,6 @@ Speak slowly. Each block says what is on screen, then what you say. The words ar
 
 **Screen:** README, the test run (`docker compose --profile test run --rm api-test`, all green).
 
-> It starts with one command, `docker compose up`. There are more than 140 automated tests, and the exact panel scenario is one of them. The README covers how to run it, the design and my assumptions.
+> It starts with one command, `docker compose up`. There are more than 150 automated tests, and the exact panel scenario is one of them. It's also live at rodic-grievance.onrender.com, and the README covers how to run it, the design and my assumptions.
 >
 > Thank you for watching.

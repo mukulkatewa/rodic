@@ -12,10 +12,7 @@ x-api: &api
     JWT_SECRET: ${JWT_SECRET:-}
     DEV_CLOCK: "true"
     WORKER_INTERVAL_MS: "5000"
-    UPLOAD_DIR: /data/uploads
     NODE_ENV: production
-  volumes:
-    - uploads:/data/uploads
 
 services:
   db:
@@ -68,4 +65,3 @@ services:
 
 volumes:
   pgdata:
-  uploads:
